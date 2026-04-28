@@ -1,0 +1,2 @@
+scripts/runtime/constants.lua:    TRANSPORT_SILO_NAME = "universal-transport-rocket-silo"
+scripts/runtime/utils.lua:    and entity.name == constants.TRANSPORT_SILO_NAME

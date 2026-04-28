@@ -1,0 +1,101 @@
+{
+  "active_plan": "/mnt/c/Users/lz950/AppData/Roaming/Factorio/mods/Universal/.sisyphus/plans/transport-rocket-silo.md",
+  "started_at": "2026-04-26T15:23:22.015Z",
+  "session_ids": [
+    "ses_235a86372ffevweYDHS2Bnj7IQ",
+    "ses_2359ad3ddffeuDP60XWBfJJTj3",
+    "ses_23596d614ffeV6yGw4ePw3C2Qv",
+    "ses_23596d5e3ffeh9TwgEwZxrzatN",
+    "ses_2358e1e7bffeg6hxCMiGv42Mjh",
+    "ses_235892756ffelC31AkgXOrSUkH",
+    "ses_23581f887ffeGgQ5xQtXtaPQhR",
+    "ses_2357b4dd0ffeGRkQLjA7wqjiwi",
+    "ses_2310d5b0affeYuwMP6pi7x6d1B",
+    "ses_231067b3effe5HJsIoR4UhfWe2",
+    "ses_230f5514dffeUBcFRRS43Yxxfd",
+    "ses_230f55155ffeYA3NCL6t77DKo2",
+    "ses_230f5515affeZDvE5mkbXjRhYW",
+    "ses_230f552e3ffehbCfZ7knqGkHzd",
+    "ses_230ee97f4ffeScHt5kuZG4W3R1",
+    "ses_230ee9800ffe68TdBSrsnYEk92",
+    "ses_230ee97fcffeIO7dbQUZsQdWjE",
+    "ses_230ee99b3ffefea90jK1CVhXUF",
+    "ses_230a95b86ffeCYcUfW2CtFUTj3",
+    "ses_230a95d18ffeRiNS68x9hIfvqs",
+    "ses_230a95b8affekBAcAaZBR067q4",
+    "ses_230a2fd75ffe66e4VS7zNg8eTk",
+    "ses_230a2fd51ffecgBqrRJKunTHHU",
+    "ses_230a33e13ffeXbPhLLbNPHXa7T",
+    "ses_2309b98f7ffetZhAyNBKKqXBhA",
+    "ses_2309b98dbffekhlbmy6voc41mG",
+    "ses_23069dc5fffevNSfspG8Lqq0JF",
+    "ses_2305a459bffeedj5PkUnMhkvvI",
+    "ses_2305a4580ffefCZ4Kh81R1DFfN",
+    "ses_2304d22f5ffeXqHvjTEpF94U0Q",
+    "ses_22ba35b8effeOeMA015hiswA24",
+    "ses_22b91649dffe4f92gcZpPhcHfx",
+    "ses_22b91647affeXU2Tc5vKRa3zMK",
+    "ses_22b8cf136ffenUmbSzFXCAIP0G",
+    "ses_22b8916a8ffe1wrTGDBkoRV0e4",
+    "ses_22b891694ffeiN7ka45qMhgoDr",
+    "ses_22b71302effe2pB2lm0548MZnA"
+  ],
+  "plan_name": "transport-rocket-silo",
+  "agent": "atlas",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "Bootstrap Space Age mod skeleton",
+      "session_id": "ses_2359ad3ddffeuDP60XWBfJJTj3",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-04-26T15:27:09.782Z"
+    },
+    "todo:2": {
+      "task_key": "todo:2",
+      "task_label": "2",
+      "task_title": "Define the transport rocket silo prototypes",
+      "session_id": "ses_23596d614ffeV6yGw4ePw3C2Qv",
+      "agent": "Sisyphus-Junior",
+      "category": "quick",
+      "updated_at": "2026-04-26T15:31:10.426Z"
+    },
+    "todo:4": {
+      "task_key": "todo:4",
+      "task_label": "4",
+      "task_title": "Prove the launch and cargo-destination API contract",
+      "session_id": "ses_2358e1e7bffeg6hxCMiGv42Mjh",
+      "agent": "Sisyphus-Junior",
+      "category": "deep",
+      "updated_at": "2026-04-26T15:43:14.538Z"
+    },
+    "todo:5": {
+      "task_key": "todo:5",
+      "task_label": "5",
+      "task_title": "Add the per-silo discovered-planet selector UI",
+      "session_id": "ses_235892756ffelC31AkgXOrSUkH",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-04-26T15:50:27.802Z"
+    },
+    "todo:6": {
+      "task_key": "todo:6",
+      "task_label": "6",
+      "task_title": "Harden silo lifecycle, stale target handling, and concurrent edits",
+      "session_id": "ses_23581f887ffeGgQ5xQtXtaPQhR",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-04-26T15:58:48.431Z"
+    },
+    "todo:7": {
+      "task_key": "todo:7",
+      "task_label": "7",
+      "task_title": "Block invalid launches and auto-launch valid ones",
+      "session_id": "ses_2357b4dd0ffeGRkQLjA7wqjiwi",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-04-26T16:08:31.758Z"
+    }
+  }
+}

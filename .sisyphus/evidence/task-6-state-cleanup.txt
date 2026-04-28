@@ -1,0 +1,20 @@
+Task 6 - Silo runtime state and GUI binding cleanup
+Date: 2026-04-26
+Scope: Static/code-path verification plus exact local verification commands; no live Factorio runtime available.
+
+Implemented cleanup behavior
+- Destroy/mining/death/script-destroy still route through `unregister_transport_silo(event.entity)`.
+- Unregister now removes the silo runtime record and clears every bound player GUI session for that silo's `unit_number`.
+- Global prune on init/config/create/remove now also removes orphaned player GUI bindings whose silo unit number is no longer active.
+- Save/load compatibility is preserved because registration still merges onto existing silo records and refreshes validation instead of replacing saved player-chosen target data.
+
+Deterministic concurrent edit rule
+- Every confirmed dropdown selection writes directly to the silo record, stores `last_destination_write_tick`, stores `last_destination_write_player_index`, refreshes validation immediately, and then rebuilds all bound GUIs for that same silo.
+- Because `on_gui_selection_state_changed` is processed serially by Factorio and each confirmed write reopens all viewers from the authoritative silo record, the last confirmed write wins deterministically.
+
+Exact local verification commands used
+- `python3 - <<'PY' ...` script checked stale-target retention markers in `scripts/runtime/validation.lua`, concurrent-write markers in `scripts/runtime/gui.lua`, and orphan-GUI cleanup markers in `scripts/runtime/gui.lua` + `scripts/runtime/lifecycle.lua`.
+
+Limit / honesty note
+- The plan's live destroy/mine QA scenario cannot be fully exercised here without a running Factorio session.
+- Result: cleanup and deterministic-write behavior are implemented and locally pattern-verified, but live runtime confirmation is still required.

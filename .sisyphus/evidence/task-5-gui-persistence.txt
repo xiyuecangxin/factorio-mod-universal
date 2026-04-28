@@ -1,0 +1,24 @@
+Task 5 - GUI stores and reloads target
+Date: 2026-04-27
+Scope: Code-path verification only; no local Factorio runtime/CLI available for live GUI interaction.
+
+Implemented behavior
+- `defines.events.on_gui_opened` opens a custom `player.gui.screen` frame only when the opened entity is `universal-transport-rocket-silo`.
+- The frame contains a destination dropdown, a current-target label, and a close button.
+- The dropdown writes back to the existing per-silo runtime record at `global.universal_transport_rocket_silo_state.transport_silos[unit_number].selected_destination_id`.
+- Reopening the same custom silo rebuilds the dropdown from the stored `selected_destination_id`, so the same target is selected again and shown in the current-target label.
+- GUI session state is per-player and keyed separately under `player_guis[player.index]`, preventing one player's open selector from becoming global silo state.
+
+Exact persistence path
+- Silo state root: `global.universal_transport_rocket_silo_state.transport_silos`
+- Key: silo `unit_number`
+- Persisted field: `selected_destination_id`
+
+Code evidence
+- Open/close host: `scripts/runtime/gui.lua` functions `on_gui_opened`, `on_gui_closed`, `open_destination_selector`, `destroy_destination_selector`
+- Persistence write: `scripts/runtime/gui.lua` function `on_gui_selection_state_changed`
+- Reopen/read path: `scripts/runtime/gui.lua` function `open_destination_selector`
+
+Limitation / honesty note
+- Plan QA scenario requires live in-game open/select/reopen testing, but this environment cannot launch Factorio.
+- Result: implemented code supports the required persistence flow, but final proof in a real save is still pending.

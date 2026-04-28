@@ -1,0 +1,21 @@
+Task 7 - Valid target auto-launch path
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live auto-launch proof.
+
+Implemented behavior
+- Task 7 disables built-in orbit auto-send for the custom silo and replaces it with a mod-owned launch gate for `universal-transport-rocket-silo` only.
+- When a tracked custom silo reaches `defines.entity_status.waiting_to_launch_rocket` and its persisted destination re-validates as `valid`, the runtime calls `entity.launch_rocket()` automatically with no extra player input.
+- Destination routing is intentionally not implemented in Task 7 after scope correction; Task 8 will own any later cargo-pod destination assignment.
+- Vanilla silos remain untouched because the tick-driven launch gate exits unless the entity is `universal-transport-rocket-silo`.
+
+Code evidence
+- Automatic launch trigger: `scripts/runtime/launch_gate.lua` functions `process_transport_silo_launch_gate` and `on_tick`
+- Custom-silo-only guard: `scripts/runtime/utils.lua` function `is_transport_silo`
+- Scope correction: `scripts/runtime/launch_gate.lua` no longer contains Task-8 destination-routing code or launch-ordered cargo-pod handling
+
+Exact local verification command used
+- `python3 - <<'PY' ...` checked for the waiting-to-launch auto-launch call, custom-silo filtering, and absence of Task-8 routing code such as the launch-ordered routing hook.
+
+Limitation / honesty note
+- Plan QA requested an in-game scenario proving that a valid selected destination launches automatically without an extra click.
+- That live proof is still unavailable in this workspace because Factorio cannot be started here; the strongest evidence available is the implemented launch-gate code path only.

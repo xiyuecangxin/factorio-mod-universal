@@ -1,0 +1,13 @@
+{
+    "name": "Universal",
+    "version": "0.0.1",
+    "title": "Universal Transport Rocket Silo",
+    "author": "OpenCode",
+    "homepage": "",
+    "description": "Transport cargo to other planets using a custom rocket silo for Factorio 2.0 with Space Age expansion.",
+    "factorio_version": "2.0",
+    "dependencies": [
+        "base >= 2.0",
+        "space-age >= 2.0"
+    ]
+}

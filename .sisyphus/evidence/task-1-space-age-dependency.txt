@@ -1,0 +1,24 @@
+Task 1: Bootstrap Space Age Mod Skeleton - Space Age Dependency Verification
+==============================================================================
+
+Verification Command:
+$ cd /mnt/c/Users/lz950/AppData/Roaming/Factorio/mods/Universal && \
+    grep -n "space-age\|Space Age" info.json
+
+Result: PASS
+Dependency Declaration Found:
+
+Line 7:    "description": "Transport cargo to other planets using a custom rocket silo for Factorio 2.0 with Space Age expansion.",
+Line 11: "space-age >= 2.0"
+
+info.json Metadata Summary:
+- name: Universal
+- version: 0.0.1
+- title: Universal Transport Rocket Silo
+- factorio_version: 2.0
+- dependencies: ["base >= 2.0", "space-age >= 2.0"]
+
+Verification Status: ✓ PASS
+Space Age Dependency: ✓ DECLARED and VERSIONED
+Factorio Platform: ✓ 2.0 TARGETED
+Date: 2026-04-26

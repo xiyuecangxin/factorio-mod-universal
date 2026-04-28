@@ -1,0 +1,20 @@
+Task 6 - Stale target retained and marked invalid
+Date: 2026-04-26
+Scope: Code-path verification only in this workspace. Plan requested interactive in-game QA, but no local Factorio runtime/CLI/session is available here.
+
+Implemented behavior
+- The silo keeps `selected_destination_id` even when the target later becomes invalid.
+- Validation is refreshed into `last_validation_result` with explicit statuses: `valid`, `no-target`, `invalid-hidden`, `invalid-missing`, `invalid-no-surface`.
+- The GUI dropdown now preserves a stale selection by injecting a synthetic stale option when the stored target is no longer in the discovered/valid option list.
+- The current-target label and a dedicated status label both show the stored target and why it is stale/invalid instead of silently clearing it.
+- This matches the Task 6 rule: keep the stale target ID, mark it invalid, and require reselection later.
+
+Code evidence
+- Validation model: `scripts/runtime/validation.lua` functions `build_destination_validation_result` and `refresh_silo_validation`
+- Stale option retention in dropdown: `scripts/runtime/validation.lua` function `build_discovered_planet_options`
+- Visible stale/invalid messaging: `scripts/runtime/validation.lua` functions `build_current_target_caption` and `build_target_status_caption`
+- Locale support for stale selection/status messaging: `locale/en/locale.cfg`
+
+Limit / honesty note
+- The plan's interactive scenario (select valid target, make it invalid, reopen GUI, observe stale label) could not be executed here because Factorio is unavailable.
+- Result: code paths now preserve and surface stale targets, but final in-engine proof is still required in a live save.

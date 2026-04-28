@@ -1,0 +1,22 @@
+Task 8 - No pad falls back to official landing behavior
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live fallback-landing proof.
+
+Implemented behavior
+- For launches from `universal-transport-rocket-silo`, the dedicated `scripts/runtime/cargo_routing.lua` module assigns only:
+    `cargo_pod_destination = { type = defines.cargo_destination.surface, surface = destination_surface }`
+- The destination surface comes from the current validated stored target for that specific silo; invalid or stale targets are not replaced with a fallback destination.
+- No explicit landing `position` is passed, so when no cargo landing pad exists on the selected destination surface, official Factorio fallback/default landing behavior remains in control.
+- Vanilla silos are unaffected because the routing handler exits unless `event.rocket_silo.name == "universal-transport-rocket-silo"` and the silo has tracked state.
+
+Code evidence
+- Thin wiring only: `scripts/transport_silo_runtime.lua`
+- Routing implementation: `scripts/runtime/cargo_routing.lua`
+- Validation source of truth: `scripts/runtime/validation.lua` function `resolve_launch_destination_surface`
+
+Exact local verification command used
+- `python3 - <<'PY' ...` checked that routing is custom-silo-only, uses the validated stored target surface, does not pass `position`, and does not implement any custom landing or reroute fallback logic.
+
+Limitation / honesty note
+- Plan QA requested a live scenario proving that cargo still arrives on the selected target planet when no landing pad exists there.
+- That live proof is still unavailable in this workspace because Factorio cannot be started here; the strongest evidence available is the implemented no-position routing contract and the Task 4 API contract.

@@ -1,0 +1,22 @@
+Task 8 - Landing pad destination honored
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live landing-pad proof.
+
+Implemented behavior
+- `defines.events.on_rocket_launch_ordered` is wired in `scripts/transport_silo_runtime.lua` to the dedicated `scripts/runtime/cargo_routing.lua` module.
+- `cargo_routing.on_rocket_launch_ordered(event)` exits unless `event.rocket_silo` is the custom `universal-transport-rocket-silo` and a tracked silo state exists for that unit number.
+- The module resolves the destination from the authoritative stored per-silo target via `resolve_launch_destination_surface(rocket_silo, silo_state)` and assigns:
+    `event.rocket.attached_cargo_pod.cargo_pod_destination = { type = defines.cargo_destination.surface, surface = destination_surface }`
+- No `position` field is provided, so official cargo-routing behavior remains responsible for choosing a landing pad when one exists.
+
+Code evidence
+- Event registration: `scripts/transport_silo_runtime.lua`
+- Dedicated routing module: `scripts/runtime/cargo_routing.lua`
+- Authoritative destination resolution: `scripts/runtime/validation.lua` function `resolve_launch_destination_surface`
+
+Exact local verification command used
+- `python3 - <<'PY' ...` checked that the runtime registers `on_rocket_launch_ordered`, assigns `cargo_pod_destination` with `type = defines.cargo_destination.surface`, omits any `position` assignment, and keeps routing in the dedicated cargo-routing module.
+
+Limitation / honesty note
+- Plan QA requested a live scenario proving that a destination surface with a cargo landing pad receives cargo through the official landing-pad path.
+- That live proof is still unavailable in this workspace because Factorio cannot be started here; the strongest evidence available is the implemented routing code path and the Task 4 API contract.

@@ -1,0 +1,60 @@
+Task 4 - Launch and cargo-destination API contract
+Date: 2026-04-27
+Scope: Factorio 2.0.76 runtime docs + forum/staff evidence only; no local Factorio runtime/CLI available.
+
+Preferred event
+- Use `defines.events.on_rocket_launch_ordered` for the transport-silo launch flow.
+- Reason: this is the earliest documented launch hook that still identifies the launching silo (`event.rocket_silo`) and exposes the launched rocket object before descent routing is finalized.
+- This also matches Space Age field-availability evidence: community testing shows `on_rocket_launched` can miss the cargo pod on SA/platform-style launches, while `on_rocket_launch_ordered` still exposes it.
+
+Preferred launch-identification hook
+- Treat a launch as relevant only when `event.rocket_silo` is valid and `event.rocket_silo.name == "universal-transport-rocket-silo"`.
+- This keeps the mod scoped to the custom silo and avoids touching vanilla silos globally.
+
+Exact cargo object / property path to assign destination
+- In `on_rocket_launch_ordered`, assign on the attached cargo pod entity:
+    `event.rocket.attached_cargo_pod.cargo_pod_destination = { ... }`
+- The docs-backed writable property is `LuaEntity::cargo_pod_destination` on the cargo pod entity.
+- Therefore the full preferred path for later tasks is:
+    `event.rocket.attached_cargo_pod.cargo_pod_destination`
+
+CargoDestination contract
+- Destination type to use: `defines.cargo_destination.surface`
+- Required field: `surface = <SurfaceIdentification>`
+- Preferred minimal assignment shape:
+    ```lua
+    event.rocket.attached_cargo_pod.cargo_pod_destination = {
+        type = defines.cargo_destination.surface,
+        surface = destination_surface
+    }
+    ```
+
+Position handling
+- `position` should be omitted in the normal transport-silo contract.
+- `land_at_exact_position` should also be omitted because it is only relevant when `position` is supplied.
+- No custom landing position should be supplied.
+- No custom landing simulation should be implemented.
+
+Why position is omitted
+- Runtime docs for `CargoDestination` state that for `type = surface`, `position` is optional.
+- Staff/forum evidence clarifies the docs comment is timing-sensitive and cross-surface behavior is the intended case for preserving official routing behavior before descent starts.
+- For this mod's transport flow (surface A -> destination surface B), omitting `position` is the strongest doc-backed way to preserve official landing-pad/fallback semantics instead of inventing custom placement logic.
+
+Fallback event
+- If `on_rocket_launch_ordered` proves insufficient for a specific custom rocket/cargo-pod edge case, fallback to `defines.events.on_cargo_pod_finished_ascending`.
+- Fallback property path there is:
+    `event.cargo_pod.cargo_pod_destination = { type = defines.cargo_destination.surface, surface = destination_surface }`
+- Caveat: this is weaker than the preferred hook because routing may already be partially committed by then for some flows; use only if launch-ordered cannot observe or mutate the custom pod correctly.
+
+Rejected hook for source-of-truth contract
+- Do not use `defines.events.on_rocket_launched` as the primary routing hook.
+- Reason: Space Age evidence shows `event.rocket.cargo_pod` may be nil there for platform-style launches, making the hook unreliable for transport-silo routing.
+
+Confidence / risk note
+- Confidence: medium-high for the preferred event and object path; medium for landing-pad fallback semantics.
+- Strong evidence sources:
+    - Runtime docs: `on_rocket_launch_ordered`, `on_rocket_launched`, `LuaEntity::cargo_pod_destination`, `CargoDestination`
+    - Forum thread 116928: Space Age launches can lack `event.rocket.cargo_pod` in `on_rocket_launched`, but `on_rocket_launch_ordered` works as a workaround.
+    - Forum thread 127944: staff confirms destination must be set before descent logic is locked in; later clarification says same-surface `surface` reassignment is a special case that will not redirect to a station.
+- Remaining unresolved risk: this workspace cannot run Factorio, so there is no live proof yet that the custom transport silo's exact rocket/cargo-pod prototype chain behaves identically to the doc/forum evidence.
+- Required follow-up in a live game later: confirm `event.rocket.attached_cargo_pod` exists for launches from `universal-transport-rocket-silo` and that omitted `position` lands via official landing-pad/default fallback behavior on a different destination surface.

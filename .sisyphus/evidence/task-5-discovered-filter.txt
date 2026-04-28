@@ -1,0 +1,22 @@
+Task 5 - Discovered planet filter
+Date: 2026-04-27
+Scope: Code-path verification only; no local Factorio runtime/CLI available for live selector inspection.
+
+Implemented filtering strategy
+- Selector options are sourced from `game.planets`, which keeps the list planet-only and excludes non-planet space locations.
+- Each candidate planet is included only when `player.force:is_space_location_unlocked(planet_name)` returns true.
+- Each candidate planet also requires `planet.surface ~= nil` and `planet.surface.valid` so unresolved/non-generated planet surfaces are not presented as selectable runtime destinations.
+- The dropdown always includes a first `(no destination)` option mapped to `nil`.
+
+Force-scope behavior
+- Options are built from the querying player's own `player.force` at UI-open time.
+- Current-target display also checks `player.force:is_space_location_unlocked(destination_id)` and marks a stored target as hidden/stale if it is no longer unlocked for that player's force.
+
+Code evidence
+- Option builder: `scripts/runtime/validation.lua` function `build_discovered_planet_options`
+- Current-target status display: `scripts/runtime/validation.lua` functions `build_current_target_caption` and `build_target_status_caption`
+
+Remaining risk
+- The strongest available API evidence in this workspace is the runtime-doc path surfaced during implementation: `LuaForce:is_space_location_unlocked(name)` on names iterated from `game.planets`.
+- Because local runtime QA is unavailable, there is still no live proof here that every intended "discovered planet" state in a real Space Age save maps exactly to `is_space_location_unlocked` for all progression cases.
+- If a live game shows a mismatch, Task 5 follow-up should adjust only the option-builder filter, not the per-silo persistence model.

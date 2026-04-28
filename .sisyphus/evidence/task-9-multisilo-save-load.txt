@@ -1,0 +1,22 @@
+Task 9 - Multi-silo independence and save/load hardening
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live multi-silo or save/load launch testing.
+
+Implemented hardening
+- Each tracked custom silo now persists `pending_launch_destination_id` in its own per-unit-number runtime record.
+- `launch_gate.process_transport_silo_launch_gate(entity, silo_state)` snapshots the validated destination ID into that silo-local pending field immediately before `entity.launch_rocket()`.
+- `cargo_routing.on_rocket_launch_ordered(event)` consumes only the launching silo's own pending destination when present, then clears it after routing, preventing near-simultaneous silos from sharing or overwriting each other's launch target.
+- Because the pending destination field is stored in `global.universal_transport_rocket_silo_state.transport_silos[unit_number]`, save/load between readiness and launch-order handling preserves the intended destination without reconstructing transient state from another silo.
+
+Code evidence
+- Per-silo state registration: `scripts/runtime/lifecycle.lua`
+- Pending-launch snapshot and clear behavior: `scripts/runtime/launch_gate.lua`
+- Launch-order routing from silo-local pending state: `scripts/runtime/cargo_routing.lua`
+- Shared destination validation helper used for both live silo validation and pending launch replay: `scripts/runtime/validation.lua`
+
+Exact local verification command used
+- `python3 - <<'PY' ...` verified that `pending_launch_destination_id` exists only in per-silo state, is written in `launch_gate.lua`, is consumed and cleared in `cargo_routing.lua`, and that routing still resolves through the validation module rather than any shared global transient cache.
+
+Limitation / honesty note
+- The plan's mandatory interactive scenario (two silos prepared and launched near-simultaneously, including save/load between selection and launch) could not be executed here because Factorio cannot be started in this workspace.
+- Result: the persistence and isolation code path is hardened for the intended edge cases, but final in-engine proof is still required in a live save.

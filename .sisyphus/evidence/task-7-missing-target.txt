@@ -1,0 +1,22 @@
+Task 7 - Missing/invalid target launch gate
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live launch blocking proof.
+
+Implemented behavior
+- `scripts/runtime/launch_gate.lua` now scans tracked `universal-transport-rocket-silo` entities on `on_tick` and watches for `defines.entity_status.waiting_to_launch_rocket`.
+- When a custom silo reaches launch-ready state, the runtime re-validates the persisted `selected_destination_id` using the Task 6 validity model.
+- If validation returns `no-target`, `invalid-missing`, `invalid-hidden`, or `invalid-no-surface`, the silo is script-disabled for that blocked state and no scripted launch is issued.
+- Blocked state emits localized visible feedback via `flying-text` at the silo.
+- The stored target ID and silo cargo are not cleared or consumed by the Task 7 code path.
+
+Code evidence
+- Launch-ready gate: `scripts/runtime/launch_gate.lua` functions `is_transport_silo_waiting_to_launch`, `process_transport_silo_launch_gate`, and `on_tick`
+- Validation source of truth: `scripts/runtime/validation.lua` functions `build_destination_validation_result`, `refresh_silo_validation`, and `resolve_launch_destination_surface`
+- Visible localized feedback: `scripts/runtime/launch_gate.lua` functions `build_launch_gate_feedback_message` and `emit_launch_gate_feedback`, plus `locale/en/locale.cfg` message keys
+
+Exact local verification command used
+- `python3 - <<'PY' ...` checked for the launch gate tick handler, waiting-to-launch status gate, script-disable path for invalid launches, and localized feedback hooks inside `scripts/runtime/launch_gate.lua`.
+
+Limitation / honesty note
+- Plan QA requested an interactive in-game scenario proving that a ready silo with no target does not launch and keeps cargo in place.
+- This environment cannot launch Factorio, so the evidence here is limited to code-path verification and honest documentation of the remaining live-runtime gap.

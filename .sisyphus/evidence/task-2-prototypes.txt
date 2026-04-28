@@ -1,0 +1,36 @@
+Task 2: Custom Transport Silo Prototypes
+==========================================
+
+Evidence of `universal-transport-rocket-silo` identifiers in prototype, item, recipe, unlock linkage, and locale:
+
+PROTOTYPE DEFINITION (`prototypes/transport-rocket-silo.lua`)
+- Entity: `rocket_silo.name = "universal-transport-rocket-silo"`
+- Mineable result: `rocket_silo.minable.result = "universal-transport-rocket-silo"`
+- Item: `rocket_silo_item.name = "universal-transport-rocket-silo"`
+- Item place_result: `rocket_silo_item.place_result = "universal-transport-rocket-silo"`
+- Recipe: `rocket_silo_recipe.name = "universal-transport-rocket-silo"`
+- Recipe result: `rocket_silo_recipe.result = "universal-transport-rocket-silo"`
+- Recipe results array: `{{type = "item", name = "universal-transport-rocket-silo", amount = 1}}`
+
+RECIPE UNLOCK LINKAGE (`prototypes/transport-rocket-silo.lua`)
+- Additive technology-effect approach: finds vanilla `rocket-silo` technology
+- Adds `unlock-recipe` effect targeting `universal-transport-rocket-silo`
+- Result: custom recipe follows the same progression path as vanilla rocket-silo
+- Important accuracy note: this is an additive mutation of vanilla technology effects, not a non-mutating linkage
+
+LOCALE STRINGS (`locale/en/locale.cfg`)
+- `[item-name] universal-transport-rocket-silo=Transport Rocket Silo`
+- `[entity-name] universal-transport-rocket-silo=Transport Rocket Silo`
+- `[recipe-name] universal-transport-rocket-silo=Transport Rocket Silo`
+- `[entity-description] universal-transport-rocket-silo=A specialized rocket silo that launches cargo to a selected discovered planet. Configure the target planet before launching.`
+- `[message] universal-transport-rocket-silo-no-target=Cannot launch: no target planet selected. Open the silo and choose a destination.`
+- `[message] universal-transport-rocket-silo-invalid-target=Cannot launch: selected target planet is no longer valid or undiscovered. Please select a new destination.`
+
+VERIFICATION
+- All identifiers use the prefix `universal-transport-rocket-silo` consistently
+- Entity, item, and recipe names are unique and non-conflicting with vanilla
+- Locale keys are namespaced in the correct sections
+- Blocked-launch message keys exist for the runtime gate
+- Recipe unlock is additive and extends vanilla technology effects for the custom recipe
+
+COMPLETE: Custom silo prototype, item, recipe, locale, and additive unlock linkage verified.

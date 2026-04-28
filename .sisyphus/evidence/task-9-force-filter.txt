@@ -1,0 +1,22 @@
+Task 9 - Multiplayer force-scoped destination visibility
+Date: 2026-04-27
+Scope: Code-path verification only in this workspace; no local Factorio runtime/CLI/session is available for live multiplayer force comparison.
+
+Implemented hardening
+- The selector option list is still built strictly from the querying player's `player.force`.
+- GUI rendering now computes a player-scoped validation result with `build_destination_validation_result(player.force, silo_state.selected_destination_id)` before building captions and dropdown options.
+- When a stored silo target is hidden for the querying player's force, the selector still injects a stale hidden option so Task 6 stale-target visibility is preserved.
+- Hidden stale entries and captions now use generic non-revealing text (`hidden destination`) instead of the real planet name, avoiding cross-force disclosure while still showing that a stale/invalid target exists.
+- Launch validation and actual routing still resolve against the owning silo entity's force, so GUI visibility hardening does not alter launch authority or vanilla behavior.
+
+Code evidence
+- Player-force validation at GUI open: `scripts/runtime/gui.lua`
+- Force-scoped option filtering and hidden-target generic stale rendering: `scripts/runtime/validation.lua`
+- Launch-time validation remains silo-force based: `scripts/runtime/validation.lua` via `resolve_launch_destination_surface`
+
+Exact local verification command used
+- `python3 - <<'PY' ...` verified that GUI option construction and caption rendering use `player.force`, that hidden stale targets are re-added with generic non-revealing locale paths instead of the real planet name, and that launch resolution still uses the silo entity's force instead of the last GUI viewer.
+
+Limitation / honesty note
+- The plan's mandatory multiplayer/multi-force selector comparison scenario could not be run here because Factorio is unavailable.
+- Result: code paths now preserve stale-target visibility while preventing obvious cross-force name leakage, but final live multiplayer confirmation is still required.

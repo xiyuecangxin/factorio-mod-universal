@@ -1,0 +1,17 @@
+Task 4 - No custom landing simulation
+Date: 2026-04-27
+Scope: Static code-path verification only in this workspace.
+
+Verified
+- No custom landing `position` is assigned in `scripts/runtime/cargo_routing.lua`
+- No custom landing simulation helpers are present in runtime Lua
+- No random/manual fallback landing logic is implemented; official Factorio cargo destination behavior remains responsible for landing-pad interception and fallback landing
+
+Code evidence
+- `scripts/runtime/cargo_routing.lua` assigns only:
+    `cargo_pod_destination = { type = defines.cargo_destination.surface, surface = destination_surface }`
+- Searches for `find_non_colliding_position`, `math.random`, and manual cargo-pod creation returned no matches in runtime code
+
+Limitation / honesty note
+- This file proves only the absence of custom landing logic in code.
+- It does not prove the in-engine landing result, because no live Factorio runtime was available in this workspace.

@@ -1,0 +1,6 @@
+Task 9 limitation note
+Date: 2026-04-27
+
+- Blueprint/copy-paste support remains out of scope for v1.
+- This task does not add any blueprint-setting transfer, copied-entity setting propagation, or deconstruction/rebuild target restoration for the transport silo.
+- Current support is limited to direct per-silo runtime selection stored on the placed custom silo entity.
