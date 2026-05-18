@@ -1,10 +1,10 @@
 {
     "name": "Universal",
     "version": "0.0.1",
-    "title": "Universal Transport Rocket Silo",
+    "title": "Stargate Orbital Logistics Network",
     "author": "OpenCode",
     "homepage": "",
-    "description": "Transport cargo to other planets using a custom rocket silo for Factorio 2.0 with Space Age expansion.",
+    "description": "Deep-space orbital logistics for Factorio 2.0 + Space Age: match cargo supply and demand through autonomous orbital dispatch silos and receiving pads.",
     "factorio_version": "2.0",
     "dependencies": [
         "base >= 2.0",
