@@ -1,10 +1,30 @@
 local constants = {
-    TRANSPORT_SILO_NAME = "universal-transport-rocket-silo",
+    AUTO_SILO_NAME = "universal-auto-transport-rocket-silo",
+    AUTO_PAD_NAME = "universal-auto-cargo-landing-pad",
     STATE_ROOT_NAME = "universal_transport_rocket_silo_state",
-    GUI_ROOT_NAME = "universal_transport_silo_destination_frame",
-    GUI_RELATIVE_ROOT_NAME = "universal_transport_silo_destination_relative",
-    GUI_DROPDOWN_NAME = "universal_transport_silo_destination_dropdown",
-    FEEDBACK_COOLDOWN_TICKS = 180
+    AUTO_GUI_ROOT_NAME = "universal_auto_logistics_frame",
+    AUTO_GUI_RELATIVE_ROOT_NAME = "universal_auto_logistics_relative",
+    AUTO_SILO_ITEM_BUTTON_NAME = "universal_auto_silo_allowed_item",
+    AUTO_SILO_ALLOWED_ITEM_TAG = "universal_auto_silo_allowed_item",
+    TRANSIT_PAD_SECTION_NAME = "universal_transit_pad_section",
+    TRANSIT_GLOBAL_ROOT_NAME = "universal_transit_global_root",
+    TRANSIT_GLOBAL_BODY_NAME = "universal_transit_global_body",
+    TRANSIT_GLOBAL_SCROLL_NAME = "universal_transit_global_scroll",
+    TRANSIT_GLOBAL_LIST_NAME = "universal_transit_global_list",
+    TRANSIT_GLOBAL_DESTINATION_DROPDOWN_NAME = "universal_transit_global_destination_dropdown",
+    TRANSIT_GLOBAL_COLUMNS_DECREASE_NAME = "universal_transit_global_columns_decrease",
+    TRANSIT_GLOBAL_COLUMNS_LABEL_NAME = "universal_transit_global_columns_label",
+    TRANSIT_GLOBAL_COLUMNS_INCREASE_NAME = "universal_transit_global_columns_increase",
+    TRANSIT_GLOBAL_MINIMIZE_NAME = "universal_transit_global_minimize",
+    TRANSIT_MIN_COLUMNS = 1,
+    TRANSIT_MAX_COLUMNS = 4,
+    TRANSIT_DEFAULT_COLUMNS = 3,
+    FEEDBACK_COOLDOWN_TICKS = 180,
+    MIN_DELAYED_LANDING_TICKS = 60 * 5,
+    MAX_DELAYED_LANDING_TICKS = 60 * 30,
+    DELAY_PER_DISTANCE_TICK_FACTOR = 60 * 3,
+    AUTO_LOGISTICS_MATCH_INTERVAL_TICKS = 120,
+    TRANSIT_GUI_REFRESH_INTERVAL_TICKS = 60
 }
 
 return constants
