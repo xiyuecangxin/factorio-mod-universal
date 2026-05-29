@@ -168,6 +168,52 @@ local function add_slot_cell(container, sprite_name, value, tooltip)
     return wrapper
 end
 
+local function get_localised_name_safely(object)
+    if object == nil then
+        return nil
+    end
+
+    local ok, localised_name = pcall(function()
+        return object.localised_name
+    end)
+
+    if ok then
+        return localised_name
+    end
+
+    return nil
+end
+
+local function get_space_location_label(space_location, fallback_name)
+    local localised_name = get_localised_name_safely(space_location)
+
+    if localised_name ~= nil then
+        return localised_name
+    end
+
+    local surface = fallback_name ~= nil and game.surfaces[fallback_name] or nil
+
+    localised_name = get_localised_name_safely(surface)
+
+    if localised_name ~= nil then
+        return localised_name
+    end
+
+    return fallback_name or "?"
+end
+
+local function add_destination_option(ordered, seen, surface_name, label)
+    if surface_name == nil or seen[surface_name] == true then
+        return
+    end
+
+    seen[surface_name] = true
+    ordered[#ordered + 1] = {
+        surface_name = surface_name,
+        label = label or surface_name
+    }
+end
+
 local function collect_destination_options(force)
     local ordered = {}
     local seen = {}
@@ -176,10 +222,12 @@ local function collect_destination_options(force)
         if game.planets ~= nil then
             for _, planet in pairs(game.planets) do
                 if planet ~= nil and planet.valid and planet.surface ~= nil and planet.surface.valid then
-                    if seen[planet.surface.name] ~= true then
-                        seen[planet.surface.name] = true
-                        ordered[#ordered + 1] = planet.surface.name
-                    end
+                    add_destination_option(
+                        ordered,
+                        seen,
+                        planet.surface.name,
+                        get_space_location_label(planet, planet.surface.name)
+                    )
                 end
             end
         end
@@ -187,18 +235,22 @@ local function collect_destination_options(force)
         for _, platform in pairs(force.platforms or {}) do
             if platform ~= nil and platform.valid then
                 local hub = platform.hub
-                local surface = platform.space_location
+                local space_location = platform.space_location
 
-                if hub ~= nil and hub.valid and surface ~= nil and surface.valid and seen[surface.name] ~= true then
-                    seen[surface.name] = true
-                    ordered[#ordered + 1] = surface.name
+                if hub ~= nil and hub.valid and space_location ~= nil and space_location.valid then
+                    add_destination_option(
+                        ordered,
+                        seen,
+                        space_location.name,
+                        get_space_location_label(space_location, space_location.name)
+                    )
                 end
             end
         end
     end
 
     table.sort(ordered, function(left, right)
-        return tostring(left) < tostring(right)
+        return tostring(left.surface_name) < tostring(right.surface_name)
     end)
 
     return ordered
@@ -207,20 +259,20 @@ end
 local function get_selected_destination_surface_name(session, options)
     if session ~= nil and session.selected_destination_surface_name ~= nil then
         for _, option in ipairs(options) do
-            if option == session.selected_destination_surface_name then
-                return option
+            if option.surface_name == session.selected_destination_surface_name then
+                return option.surface_name
             end
         end
     end
 
-    return options[1]
+    return options[1] ~= nil and options[1].surface_name or nil
 end
 
 local function build_destination_dropdown_items(options)
     local items = {}
 
-    for _, surface_name in ipairs(options) do
-        items[#items + 1] = transit_shipments.surface_label(surface_name)
+    for _, option in ipairs(options) do
+        items[#items + 1] = option.label
     end
 
     return items
@@ -335,8 +387,8 @@ local function update_destination_selector(player)
     local selected_surface_name = get_selected_destination_surface_name(session, options)
     session.selected_destination_surface_name = selected_surface_name
 
-    for index, surface_name in ipairs(options) do
-        if surface_name == selected_surface_name then
+    for index, option in ipairs(options) do
+        if option.surface_name == selected_surface_name then
             dropdown.selected_index = index
             break
         end
@@ -936,7 +988,8 @@ function transit_gui.on_gui_selection_state_changed(event)
     local session = get_transit_sessions()[player.index]
     local list = get_player_global_list(player)
     local options = collect_destination_options(player.force)
-    local selected_surface_name = options[element.selected_index]
+    local selected_option = options[element.selected_index]
+    local selected_surface_name = selected_option ~= nil and selected_option.surface_name or nil
 
     if session ~= nil then
         session.selected_destination_surface_name = selected_surface_name

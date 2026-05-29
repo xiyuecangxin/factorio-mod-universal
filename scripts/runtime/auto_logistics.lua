@@ -424,6 +424,7 @@ function auto_logistics.on_launch_registered(shipment_id, pending_launch)
     shipment.state = "pending-launch"
     shipment.pending_launch_tick = pending_launch ~= nil and pending_launch.launch_tick or game.tick or 0
     shipment.selected_destination = pending_launch ~= nil and pending_launch.destination or nil
+    shipment.manifest = pending_launch ~= nil and pending_launch.manifest or shipment.manifest
 
     if refresh_transit_gui ~= nil then
         refresh_transit_gui()

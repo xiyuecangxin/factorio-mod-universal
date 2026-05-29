@@ -2,7 +2,6 @@ local transit_shipments = {}
 
 local VISIBLE_ACTIVE_STATES = {
     ascending = true,
-    ["in-flight"] = true,
     ["delayed-landing"] = true
 }
 
@@ -96,6 +95,11 @@ function transit_shipments.get_primary_stack_for_transit(transit)
     end
 
     local shipment = transit.shipment
+
+    if shipment ~= nil and shipment.manifest ~= nil then
+        return transit_shipments.get_manifest_primary_stack(shipment.manifest)
+    end
+
     local item_name = shipment ~= nil and shipment.item_name or nil
 
     if item_name == nil then

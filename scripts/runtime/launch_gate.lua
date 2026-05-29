@@ -171,7 +171,7 @@ function launch_gate.get_pending_launches()
     return storage.pending_launches
 end
 
-function launch_gate.register_pending_launch(entity, silo_state, destination)
+function launch_gate.register_pending_launch(entity, silo_state, destination, cargo_state)
     if not utils.is_any_managed_silo(entity) or silo_state == nil or destination == nil then
         return
     end
@@ -183,7 +183,8 @@ function launch_gate.register_pending_launch(entity, silo_state, destination)
         silo_unit_number = entity.unit_number,
         destination = destination,
         launch_tick = current_tick,
-        logistics = silo_state.pending_logistics
+        logistics = silo_state.pending_logistics,
+        manifest = launch_cargo.snapshot_cargo_state_manifest(cargo_state)
     }
 
     silo_state.pending_launch = true
@@ -328,7 +329,7 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     launch_debug.log("calling launch_rocket " .. launch_debug.entity_summary(entity)
         .. " destination=" .. launch_gate.destination_summary(destination))
 
-    launch_gate.register_pending_launch(entity, silo_state, destination)
+    launch_gate.register_pending_launch(entity, silo_state, destination, cargo_state)
 
     local ok, launched = pcall(function()
         return entity.launch_rocket(destination)
