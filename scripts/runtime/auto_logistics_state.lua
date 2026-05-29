@@ -3,27 +3,35 @@ local utils = require("scripts.runtime.utils")
 local auto_logistics_state = {}
 
 local get_storage
-local on_shipments_changed
 
 function auto_logistics_state.configure(dependencies)
     get_storage = dependencies.get_storage
-    on_shipments_changed = dependencies.on_shipments_changed
 end
 
 local function get_root()
-    local root = get_storage().auto_logistics
+    local storage = get_storage()
+    local root = storage.auto_logistics
 
     if root == nil then
-        get_storage().auto_logistics = {
+        root = {
             silos = {},
             pads = {},
-            shipments = {},
-            next_shipment_id = 1,
             needs_rematch = true
         }
-        root = get_storage().auto_logistics
+        storage.auto_logistics = root
     end
 
+    if root.silos == nil then
+        root.silos = {}
+    end
+
+    if root.pads == nil then
+        root.pads = {}
+    end
+
+    root.shipments = nil
+    root.next_shipment_id = nil
+    root.in_flight_cargo_pods = nil
     return root
 end
 
@@ -33,13 +41,6 @@ end
 
 function auto_logistics_state.mark_needs_rematch()
     get_root().needs_rematch = true
-end
-
-function auto_logistics_state.get_next_shipment_id()
-    local root = get_root()
-    local shipment_id = root.next_shipment_id or 1
-    root.next_shipment_id = shipment_id + 1
-    return shipment_id
 end
 
 function auto_logistics_state.get_silo_state(entity)
@@ -94,6 +95,8 @@ function auto_logistics_state.register_auto_silo(entity)
     silo_state.unit_number = entity.unit_number
     silo_state.entity_name = entity.name
     silo_state.surface_name = entity.surface ~= nil and entity.surface.name or silo_state.surface_name
+    silo_state.active_shipment_id = nil
+    silo_state.tracked_shipment_ids = nil
     return silo_state
 end
 
@@ -118,7 +121,32 @@ function auto_logistics_state.register_auto_pad(entity)
     pad_state.unit_number = entity.unit_number
     pad_state.entity_name = entity.name
     pad_state.surface_name = entity.surface ~= nil and entity.surface.name or pad_state.surface_name
+    pad_state.active_shipment_id = nil
+    pad_state.tracked_shipment_ids = nil
     return pad_state
+end
+
+function auto_logistics_state.cancel_orders_for_unit(unit_number)
+    if unit_number == nil then
+        return
+    end
+
+    local root = get_root()
+    local changed = false
+
+    for silo_unit_number, silo_state in pairs(root.silos) do
+        local order = silo_state.pending_logistics
+
+        if silo_unit_number == unit_number
+            or (order ~= nil and (order.silo_unit_number == unit_number or order.pad_unit_number == unit_number)) then
+            silo_state.pending_logistics = nil
+            changed = true
+        end
+    end
+
+    if changed then
+        root.needs_rematch = true
+    end
 end
 
 function auto_logistics_state.unregister_auto_silo(entity)
@@ -138,138 +166,8 @@ function auto_logistics_state.unregister_auto_pad(entity)
 
     local root = get_root()
     root.pads[entity.unit_number] = nil
+    auto_logistics_state.cancel_orders_for_unit(entity.unit_number)
     root.needs_rematch = true
-end
-
-function auto_logistics_state.get_shipment(shipment_id)
-    if shipment_id == nil then
-        return nil
-    end
-
-    return get_root().shipments[shipment_id]
-end
-
-local function ensure_tracked_shipment_ids(state)
-    if state == nil then
-        return nil
-    end
-
-    if state.tracked_shipment_ids == nil then
-        state.tracked_shipment_ids = {}
-    end
-
-    return state.tracked_shipment_ids
-end
-
-function auto_logistics_state.track_shipment(state, shipment_id)
-    if state == nil or shipment_id == nil then
-        return
-    end
-
-    ensure_tracked_shipment_ids(state)[shipment_id] = true
-end
-
-function auto_logistics_state.untrack_shipment(state, shipment_id)
-    if state == nil or shipment_id == nil or state.tracked_shipment_ids == nil then
-        return
-    end
-
-    state.tracked_shipment_ids[shipment_id] = nil
-
-    if next(state.tracked_shipment_ids) == nil then
-        state.tracked_shipment_ids = nil
-    end
-end
-
-function auto_logistics_state.get_tracked_shipment_ids(state)
-    return ensure_tracked_shipment_ids(state)
-end
-
-function auto_logistics_state.clear_shipment_links(shipment)
-    if shipment == nil then
-        return
-    end
-
-    local root = get_root()
-    local silo_state = root.silos[shipment.silo_unit_number]
-    local pad_state = root.pads[shipment.pad_unit_number]
-
-    auto_logistics_state.untrack_shipment(silo_state, shipment.shipment_id)
-    auto_logistics_state.untrack_shipment(pad_state, shipment.shipment_id)
-
-    if silo_state ~= nil and silo_state.active_shipment_id == shipment.shipment_id then
-        silo_state.active_shipment_id = nil
-    end
-
-    if pad_state ~= nil and pad_state.active_shipment_id == shipment.shipment_id then
-        pad_state.active_shipment_id = nil
-    end
-end
-
-function auto_logistics_state.finish_shipment(shipment_id, final_state)
-    local shipment = auto_logistics_state.get_shipment(shipment_id)
-
-    if shipment == nil then
-        return nil
-    end
-
-    shipment.state = final_state or shipment.state
-    shipment.completed_tick = game.tick or 0
-    auto_logistics_state.clear_shipment_links(shipment)
-
-    local storage = get_storage()
-
-    if shipment.landing_id ~= nil and storage.delayed_landings ~= nil then
-        storage.delayed_landings[shipment.landing_id] = nil
-    end
-
-    get_root().shipments[shipment_id] = nil
-    get_root().needs_rematch = true
-
-    if on_shipments_changed ~= nil then
-        on_shipments_changed()
-    end
-
-    return shipment
-end
-
-function auto_logistics_state.cancel_shipments_for_unit(unit_number, final_state)
-    if unit_number == nil then
-        return
-    end
-
-    local root = get_root()
-    local shipment_ids = {}
-
-    for shipment_id, shipment in pairs(root.shipments) do
-        if shipment.silo_unit_number == unit_number or shipment.pad_unit_number == unit_number then
-            shipment_ids[#shipment_ids + 1] = shipment_id
-        end
-    end
-
-    for _, shipment_id in ipairs(shipment_ids) do
-        auto_logistics_state.finish_shipment(shipment_id, final_state or "cancelled")
-    end
-end
-
-function auto_logistics_state.cancel_prelaunch_shipments_for_unit(unit_number, final_state)
-    if unit_number == nil then
-        return
-    end
-
-    local root = get_root()
-    local shipment_ids = {}
-
-    for shipment_id, shipment in pairs(root.shipments) do
-        if (shipment.silo_unit_number == unit_number or shipment.pad_unit_number == unit_number)
-            and (shipment.state == "matched" or shipment.state == "launch-ready" or shipment.state == "waiting-for-launch") then
-            shipment_ids[#shipment_ids + 1] = shipment_id
-        end
-    end
-
-    for _, shipment_id in ipairs(shipment_ids) do
-        auto_logistics_state.finish_shipment(shipment_id, final_state or "settings-changed")
-    end
 end
 
 function auto_logistics_state.rebind_entities()
@@ -287,17 +185,16 @@ function auto_logistics_state.rebind_entities()
         end
     end
 
-    for shipment_id, shipment in pairs(root.shipments) do
-        if not utils.is_auto_transport_silo(shipment.silo) then
-            shipment.silo = game.get_entity_by_unit_number(shipment.silo_unit_number)
+    for _, silo_state in pairs(root.silos) do
+        local order = silo_state.pending_logistics
+
+        if order ~= nil and not utils.is_auto_cargo_landing_pad(order.pad) then
+            order.pad = game.get_entity_by_unit_number(order.pad_unit_number)
         end
 
-        if not utils.is_auto_cargo_landing_pad(shipment.pad) then
-            shipment.pad = game.get_entity_by_unit_number(shipment.pad_unit_number)
-        end
-
-        if shipment.silo == nil or shipment.pad == nil then
-            auto_logistics_state.finish_shipment(shipment_id, "cancelled")
+        if order ~= nil and not utils.is_auto_cargo_landing_pad(order.pad) then
+            silo_state.pending_logistics = nil
+            root.needs_rematch = true
         end
     end
 end

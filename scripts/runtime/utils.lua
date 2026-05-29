@@ -32,6 +32,12 @@ function utils.is_auto_cargo_landing_pad(entity)
         and entity.unit_number ~= nil
 end
 
+function utils.is_legacy_auto_cargo_landing_pad(entity)
+    return is_lua_entity(entity)
+        and entity.name == constants.AUTO_PAD_NAME
+        and entity.unit_number ~= nil
+end
+
 function utils.is_any_managed_silo(entity)
     return utils.is_auto_transport_silo(entity)
 end

@@ -12,8 +12,7 @@ function storage_manager.get_storage()
     if storage_manager.transport_silo_state == nil then
         storage_manager.transport_silo_state = {
             transport_silos = {},
-            auto_player_guis = {},
-            transit_player_guis = {}
+            auto_player_guis = {}
         }
         storage[constants.STATE_ROOT_NAME] = storage_manager.transport_silo_state
     elseif storage_manager.transport_silo_state.transport_silos == nil then
@@ -27,29 +26,16 @@ function storage_manager.get_storage()
     if storage_manager.transport_silo_state.pending_auto_gui_restore == nil then
         storage_manager.transport_silo_state.pending_auto_gui_restore = {}
     end
-
-    if storage_manager.transport_silo_state.transit_player_guis == nil then
-        storage_manager.transport_silo_state.transit_player_guis = {}
-    end
-
-    if storage_manager.transport_silo_state.pending_launches == nil then
-        storage_manager.transport_silo_state.pending_launches = {}
-    end
-
-    if storage_manager.transport_silo_state.delayed_landings == nil then
-        storage_manager.transport_silo_state.delayed_landings = {}
-    end
-
-    if storage_manager.transport_silo_state.replay_cargo_pods == nil then
-        storage_manager.transport_silo_state.replay_cargo_pods = {}
-    end
+    storage_manager.transport_silo_state.pending_launches = nil
+    storage_manager.transport_silo_state.transit_player_guis = nil
+    storage_manager.transport_silo_state.delayed_landings = nil
+    storage_manager.transport_silo_state.replay_cargo_pods = nil
+    storage_manager.transport_silo_state.next_delayed_landing_id = nil
 
     if storage_manager.transport_silo_state.auto_logistics == nil then
         storage_manager.transport_silo_state.auto_logistics = {
             silos = {},
             pads = {},
-            shipments = {},
-            next_shipment_id = 1,
             needs_rematch = true,
             last_match_tick = nil
         }
@@ -65,13 +51,9 @@ function storage_manager.get_storage()
         auto_logistics.pads = {}
     end
 
-    if auto_logistics.shipments == nil then
-        auto_logistics.shipments = {}
-    end
-
-    if auto_logistics.next_shipment_id == nil then
-        auto_logistics.next_shipment_id = 1
-    end
+    auto_logistics.shipments = nil
+    auto_logistics.next_shipment_id = nil
+    auto_logistics.in_flight_cargo_pods = nil
 
     if auto_logistics.needs_rematch == nil then
         auto_logistics.needs_rematch = true

@@ -1,5 +1,6 @@
 local AUTO_SILO_NAME = "universal-auto-transport-rocket-silo"
-local AUTO_PAD_NAME = "universal-auto-cargo-landing-pad"
+local AUTO_PAD_ITEM_NAME = "universal-auto-cargo-landing-pad"
+local AUTO_PAD_ENTITY_NAME = "universal-auto-cargo-landing-pad"
 local AUTO_LOGISTICS_TECHNOLOGY_NAME = "universal-orbital-dispatch"
 local AUTO_LOGISTICS_TECHNOLOGY_ICON = "__Universal__/icon/universal-auto-logistics-technology.png"
 
@@ -95,7 +96,7 @@ local function build_auto_logistics_technology()
             },
             {
                 type = "unlock-recipe",
-                recipe = AUTO_PAD_NAME
+                recipe = AUTO_PAD_ITEM_NAME
             }
         }
     }
@@ -148,8 +149,8 @@ technology_shared.apply_icon_variant(auto_silo_recipe, data.raw["recipe"]["rocke
 data:extend({ auto_silo_recipe })
 
 local auto_pad = table.deepcopy(data.raw["cargo-landing-pad"]["cargo-landing-pad"])
-auto_pad.name = AUTO_PAD_NAME
-auto_pad.minable.result = AUTO_PAD_NAME
+auto_pad.name = AUTO_PAD_ENTITY_NAME
+auto_pad.minable.result = AUTO_PAD_ITEM_NAME
 auto_pad.radar_visualisation_color = { 0.78, 0.62, 0.12, 0.45 }
 tint_pad_body(auto_pad.graphics_set, AUTO_PAD_BODY_TINT)
 tint_pad_emissions(auto_pad.graphics_set, AUTO_PAD_GLOW_TINT)
@@ -159,20 +160,20 @@ technology_shared.apply_icon_variant(auto_pad, data.raw["cargo-landing-pad"]["ca
 data:extend({ auto_pad })
 
 local auto_pad_item = table.deepcopy(data.raw["item"]["cargo-landing-pad"])
-auto_pad_item.name = AUTO_PAD_NAME
-auto_pad_item.place_result = AUTO_PAD_NAME
+auto_pad_item.name = AUTO_PAD_ITEM_NAME
+auto_pad_item.place_result = AUTO_PAD_ENTITY_NAME
 technology_shared.apply_icon_variant(auto_pad_item, data.raw["item"]["cargo-landing-pad"], {
     tint = AUTO_PAD_TINT
 })
 data:extend({ auto_pad_item })
 
 local auto_pad_recipe = table.deepcopy(data.raw["recipe"]["cargo-landing-pad"])
-auto_pad_recipe.name = AUTO_PAD_NAME
+auto_pad_recipe.name = AUTO_PAD_ITEM_NAME
 auto_pad_recipe.enabled = false
 auto_pad_recipe.results = {
     {
         type = "item",
-        name = AUTO_PAD_NAME,
+        name = AUTO_PAD_ITEM_NAME,
         amount = 1
     }
 }

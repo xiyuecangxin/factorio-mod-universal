@@ -287,32 +287,6 @@ local function build_item_stack_identification(entry)
     return stack
 end
 
-function launch_cargo.snapshot_inventory_manifest(inventory)
-    if inventory == nil or not inventory.valid then
-        return {}
-    end
-
-    local manifest = {}
-
-    for _, entry in ipairs(get_inventory_stack_entries(inventory)) do
-        manifest[#manifest + 1] = {
-            name = entry.name,
-            count = entry.count,
-            quality = entry.quality
-        }
-    end
-
-    return manifest
-end
-
-function launch_cargo.snapshot_cargo_state_manifest(cargo_state)
-    if cargo_state == nil then
-        return {}
-    end
-
-    return launch_cargo.snapshot_inventory_manifest(cargo_state.inventory)
-end
-
 function launch_cargo.silo_cargo_has_incompatible_items(entity, item_name)
     if not utils.is_auto_transport_silo(entity) or item_name == nil then
         return false

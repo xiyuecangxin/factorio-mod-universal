@@ -20,19 +20,15 @@ local AUTO_LOGISTICS_CARGO_MISMATCH_CUSTOM_STATUS = {
 }
 local get_storage
 local prepare_auto_launch
-local on_auto_launch_registered
 local on_auto_launch_failed
 local on_auto_launch_completed
-local on_auto_cargo_pod_started_flight
 local mark_auto_logistics_dirty
 
 function launch_gate.configure(dependencies)
     get_storage = dependencies.get_storage
     prepare_auto_launch = dependencies.prepare_auto_launch
-    on_auto_launch_registered = dependencies.on_auto_launch_registered
     on_auto_launch_failed = dependencies.on_auto_launch_failed
     on_auto_launch_completed = dependencies.on_auto_launch_completed
-    on_auto_cargo_pod_started_flight = dependencies.on_auto_cargo_pod_started_flight
     mark_auto_logistics_dirty = dependencies.mark_auto_logistics_dirty
 end
 
@@ -153,78 +149,6 @@ function launch_gate.should_attempt_launch(silo_state)
     return true
 end
 
-function launch_gate.clear_pending_launch_state(silo_state)
-    if silo_state == nil then
-        return
-    end
-
-    silo_state.pending_launch = nil
-end
-
-function launch_gate.get_pending_launches()
-    local storage = get_storage()
-
-    if storage.pending_launches == nil then
-        storage.pending_launches = {}
-    end
-
-    return storage.pending_launches
-end
-
-function launch_gate.register_pending_launch(entity, silo_state, destination, cargo_state)
-    if not utils.is_any_managed_silo(entity) or silo_state == nil or destination == nil then
-        return
-    end
-
-    local pending_launches = launch_gate.get_pending_launches()
-    local current_tick = game.tick or 0
-
-    pending_launches[entity.unit_number] = {
-        silo_unit_number = entity.unit_number,
-        destination = destination,
-        launch_tick = current_tick,
-        logistics = silo_state.pending_logistics,
-        manifest = launch_cargo.snapshot_cargo_state_manifest(cargo_state)
-    }
-
-    silo_state.pending_launch = true
-
-    launch_debug.log("registered pending launch silo=" .. launch_debug.entity_summary(entity)
-        .. " destination=" .. launch_gate.destination_summary(destination)
-        .. " tick=" .. tostring(current_tick))
-
-    if silo_state.pending_logistics ~= nil and on_auto_launch_registered ~= nil then
-        on_auto_launch_registered(silo_state.pending_logistics.shipment_id, pending_launches[entity.unit_number])
-    end
-end
-
-function launch_gate.consume_pending_launch_by_silo(silo_entity)
-    if silo_entity == nil or not silo_entity.valid or silo_entity.unit_number == nil then
-        return nil
-    end
-
-    local pending_launches = launch_gate.get_pending_launches()
-    local pending_launch = pending_launches[silo_entity.unit_number]
-    pending_launches[silo_entity.unit_number] = nil
-    return pending_launch
-end
-
-function launch_gate.peek_pending_launch_by_silo(silo_entity)
-    if silo_entity == nil or not silo_entity.valid or silo_entity.unit_number == nil then
-        return nil
-    end
-
-    return launch_gate.get_pending_launches()[silo_entity.unit_number]
-end
-
-function launch_gate.clear_pending_launch_by_silo(silo_entity)
-    if silo_entity == nil or not silo_entity.valid or silo_entity.unit_number == nil then
-        return
-    end
-
-    launch_gate.get_pending_launches()[silo_entity.unit_number] = nil
-end
-
 function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     if not utils.is_any_managed_silo(entity) or silo_state == nil then
         return
@@ -234,12 +158,7 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     local is_waiting_to_launch = launch_gate.is_transport_silo_waiting_to_launch(entity)
     local cargo_state = launch_cargo.get_rocket_cargo_state(entity)
     local is_ready_for_launch_attempt = launch_gate.is_transport_silo_ready_for_launch_attempt(entity, cargo_state)
-    local pending_launch = launch_gate.peek_pending_launch_by_silo(entity)
     local destination, validation_result
-
-    if pending_launch ~= nil then
-        return
-    end
 
     destination, validation_result = prepare_auto_launch(entity, silo_state)
 
@@ -263,7 +182,6 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     end
 
     if destination == nil then
-        launch_gate.clear_pending_launch_state(silo_state)
         silo_state.pending_logistics = nil
         launch_gate.set_transport_silo_launch_blocked(entity, silo_state, false)
 
@@ -303,7 +221,6 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     end
 
     if not is_ready_for_launch_attempt then
-        launch_gate.clear_pending_launch_state(silo_state)
         launch_gate.set_transport_silo_launch_blocked(entity, silo_state, false)
 
         if is_waiting_to_launch and (cargo_state == nil or cargo_state.full ~= true) then
@@ -329,8 +246,6 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     launch_debug.log("calling launch_rocket " .. launch_debug.entity_summary(entity)
         .. " destination=" .. launch_gate.destination_summary(destination))
 
-    launch_gate.register_pending_launch(entity, silo_state, destination, cargo_state)
-
     local ok, launched = pcall(function()
         return entity.launch_rocket(destination)
     end)
@@ -341,17 +256,15 @@ function launch_gate.process_transport_silo_launch_gate(entity, silo_state)
     if ok and launched then
         silo_state.last_feedback_tick = nil
         if silo_state.pending_logistics ~= nil and on_auto_launch_completed ~= nil then
-            on_auto_launch_completed(silo_state.pending_logistics.shipment_id)
+            on_auto_launch_completed(silo_state.pending_logistics)
         end
         return
     end
 
     launch_gate.set_transport_silo_launch_blocked(entity, silo_state, false)
-    launch_gate.clear_pending_launch_state(silo_state)
-    launch_gate.consume_pending_launch_by_silo(entity)
 
     if silo_state.pending_logistics ~= nil and on_auto_launch_failed ~= nil then
-        on_auto_launch_failed(silo_state.pending_logistics.shipment_id)
+        on_auto_launch_failed(silo_state.pending_logistics)
     end
 
     silo_state.pending_logistics = nil
@@ -359,30 +272,6 @@ end
 
 function launch_gate.on_tick()
     local storage = get_storage()
-
-    for unit_number, pending_launch in pairs(launch_gate.get_pending_launches()) do
-        local silo_state = storage.transport_silos[unit_number]
-        local entity = silo_state ~= nil and silo_state.entity or nil
-
-        if not utils.is_any_managed_silo(entity) then
-            entity = game.get_entity_by_unit_number(unit_number)
-
-            if silo_state ~= nil then
-                silo_state.entity = entity
-            end
-        end
-
-        if not utils.is_any_managed_silo(entity) then
-            launch_debug.log("clearing stale pending launch unit=" .. tostring(unit_number)
-                .. " launch_tick=" .. tostring(pending_launch.launch_tick))
-
-            if pending_launch.logistics ~= nil and on_auto_launch_failed ~= nil then
-                on_auto_launch_failed(pending_launch.logistics.shipment_id)
-            end
-
-            storage.pending_launches[unit_number] = nil
-        end
-    end
 
     for unit_number, silo_state in pairs(storage.transport_silos) do
         local entity = silo_state.entity
@@ -400,53 +289,6 @@ function launch_gate.on_tick()
             launch_debug.log("skip invalid tracked silo unit=" .. tostring(unit_number))
         end
     end
-end
-
-function launch_gate.on_rocket_launch_ordered(event)
-    local pending_launch = launch_gate.peek_pending_launch_by_silo(event.rocket_silo)
-
-    launch_debug.log("on_rocket_launch_ordered rocket=" .. launch_debug.entity_summary(event.rocket)
-        .. " silo=" .. launch_debug.entity_summary(event.rocket_silo)
-        .. " pending_destination=" .. launch_gate.destination_summary(pending_launch ~= nil and pending_launch.destination or nil))
-end
-
-function launch_gate.on_rocket_launched(event)
-    local pending_launch = launch_gate.peek_pending_launch_by_silo(event.rocket_silo)
-
-    launch_debug.log("on_rocket_launched rocket=" .. launch_debug.entity_summary(event.rocket)
-        .. " silo=" .. launch_debug.entity_summary(event.rocket_silo)
-        .. " pending_destination=" .. launch_gate.destination_summary(pending_launch ~= nil and pending_launch.destination or nil))
-
-    if utils.is_any_managed_silo(event.rocket_silo) then
-        local storage = get_storage()
-        local silo_state = storage.transport_silos[event.rocket_silo.unit_number]
-
-        if silo_state ~= nil then
-            launch_gate.clear_pending_launch_state(silo_state)
-        end
-    end
-end
-
-function launch_gate.on_cargo_pod_finished_ascending(event)
-    launch_debug.log_cargo_pod_event("on_cargo_pod_finished_ascending", event.cargo_pod)
-        
-    if event.launched_by_rocket ~= true then
-        return
-    end
-
-    local cargo_pod = event.cargo_pod
-    local origin = cargo_pod ~= nil and cargo_pod.valid and cargo_pod.cargo_pod_origin or nil
-    local pending_launch = launch_gate.peek_pending_launch_by_silo(origin)
-
-    launch_debug.log("rocket cargo pod ascent correlation origin=" .. launch_debug.entity_summary(origin)
-        .. " pending_destination=" .. launch_gate.destination_summary(pending_launch ~= nil and pending_launch.destination or nil)
-        .. " launched_by_rocket=" .. tostring(event.launched_by_rocket))
-
-    if pending_launch ~= nil and pending_launch.logistics ~= nil and on_auto_cargo_pod_started_flight ~= nil then
-        on_auto_cargo_pod_started_flight(pending_launch.logistics)
-    end
-
-    launch_gate.clear_pending_launch_by_silo(origin)
 end
 
 return launch_gate
